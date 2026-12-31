@@ -1,0 +1,7 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local SQLite database (auto-created with sample data on first run)
+data/*.db
+data/*.db-journal

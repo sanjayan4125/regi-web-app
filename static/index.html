@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Dashboard Sidebar -->
+    <aside class="sidebar" aria-label="Dashboard Sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">SR</div>
+        <div>
+          <h1 class="sidebar-title">Student Registry</h1>
+          <p class="sidebar-sub">Sample Data Prototype</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sections">
+        <a href="#dashboardSection" class="nav-link active" data-nav="dashboardSection">
+          <span class="nav-dot dot-teal" aria-hidden="true"></span>
+          Dashboard Overview
+        </a>
+        <a href="#registerSection" class="nav-link" data-nav="registerSection">
+          <span class="nav-dot dot-amber" aria-hidden="true"></span>
+          Register Student
+        </a>
+        <a href="#studentsSection" class="nav-link" data-nav="studentsSection">
+          <span class="nav-dot dot-violet" aria-hidden="true"></span>
+          Student Directory
+        </a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-section-label">Live Summary</p>
+      <div class="sidebar-kpis" aria-live="polite">
+        <div class="side-kpi kpi-teal">
+          <div class="side-kpi-top">
+            <span class="side-kpi-label">Total Students</span>
+            <strong class="side-kpi-num" id="kpiTotal">0</strong>
+          </div>
+          <div class="side-kpi-sub" id="kpiTotalSub">Across all courses</div>
+        </div>
+
+        <div class="side-kpi kpi-violet">
+          <div class="side-kpi-top">
+            <span class="side-kpi-label">Active Courses</span>
+            <strong class="side-kpi-num" id="kpiCourses">0</strong>
+          </div>
+          <div class="side-kpi-sub" id="kpiCoursesSub">With enrolled students</div>
+        </div>
+
+        <div class="side-kpi kpi-amber">
+          <span class="side-kpi-label">Top Course</span>
+          <div class="side-kpi-val" id="kpiTopCourse">&mdash;</div>
+          <div class="side-kpi-sub" id="kpiTopCourseSub">No enrollments yet</div>
+        </div>
+
+        <div class="side-kpi kpi-rose">
+          <span class="side-kpi-label">Latest Student</span>
+          <div class="side-kpi-val" id="kpiLatestName">&mdash;</div>
+          <div class="side-kpi-sub" id="kpiLatestReg">Waiting for first entry</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>SQLite Local DB &middot; Fictional Data</span>
+      </div>
+    </aside>
+
+    <!-- Right Main Workspace -->
+    <div class="main-area">
+      <header class="topbar" id="dashboardSection">
+        <div>
+          <h2 class="topbar-title">Dashboard Overview</h2>
+          <p class="card-desc">Live course breakdown, recent activity, and student management.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="header-stats" aria-live="polite">
+            <div class="stat-pill">
+              <span class="stat-label">Registered</span>
+              <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Courses</span>
+              <strong id="statCourses">0</strong>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost hidden" id="clearCourseFilterBtn">
+            Show All
+          </button>
+          <a href="#registerSection" class="btn btn-sm btn-primary-soft">+ New</a>
+        </div>
+      </header>
+
+      <main class="workspace-main">
+        <!-- Course Breakdown + Recent Activity -->
+        <section class="insights-grid" aria-label="Registration Insights">
+          <section class="card insight-card" aria-labelledby="courseChartHeading">
+            <div class="insight-head">
+              <div>
+                <h3 id="courseChartHeading">Students by Course</h3>
+                <p class="card-desc">Click any bar to filter the directory.</p>
+              </div>
+            </div>
+            <div id="courseChart" class="course-chart"></div>
+          </section>
+
+          <section class="card insight-card" aria-labelledby="recentHeading">
+            <div class="insight-head">
+              <div>
+                <h3 id="recentHeading">Recent Registrations</h3>
+                <p class="card-desc">Latest 5 student records.</p>
+              </div>
+            </div>
+            <ul id="recentList" class="recent-list"></ul>
+          </section>
+        </section>
+
+        <div class="layout" id="registerSection">
+    <!-- Registration Form Card -->
+    <section class="card form-card" aria-labelledby="formHeading">
+      <div class="card-header">
+        <h2 id="formHeading">Register New Student</h2>
+        <p class="card-desc">All fields are required. Register numbers must be unique.</p>
+      </div>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="regName">Student Name <span class="req" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="regName"
+            name="name"
+            placeholder="e.g., Maya Patel"
+            autocomplete="name"
+            maxlength="100"
+            required
+          >
+          <p class="field-error" id="regNameError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="regEmail">Email Address <span class="req" aria-hidden="true">*</span></label>
+          <input
+            type="email"
+            id="regEmail"
+            name="email"
+            placeholder="e.g., maya.patel@example.edu"
+            autocomplete="email"
+            maxlength="150"
+            required
+          >
+          <p class="field-error" id="regEmailError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="regNumber">Register Number <span class="req" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="regNumber"
+            name="register_number"
+            placeholder="e.g., REG-2026-007"
+            class="mono-input"
+            maxlength="30"
+            required
+          >
+          <p class="field-hint">Letters, numbers, hyphens, underscores, or slashes.</p>
+          <p class="field-error" id="regNumberError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="regCourse">Course <span class="req" aria-hidden="true">*</span></label>
+          <select id="regCourse" name="course" required>
+            <option value="">Select a course&hellip;</option>
+            <option value="B.Sc. Computer Science">B.Sc. Computer Science</option>
+            <option value="B.Sc. Data Science">B.Sc. Data Science</option>
+            <option value="B.Tech Information Technology">B.Tech Information Technology</option>
+            <option value="B.Des. Interaction Design">B.Des. Interaction Design</option>
+            <option value="B.A. Economics">B.A. Economics</option>
+            <option value="B.Com. Accounting &amp; Finance">B.Com. Accounting &amp; Finance</option>
+            <option value="BBA Business Management">BBA Business Management</option>
+            <option value="M.Sc. Software Engineering">M.Sc. Software Engineering</option>
+          </select>
+          <p class="field-error" id="regCourseError" role="alert"></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="registerSubmitBtn">
+            Register Student
+          </button>
+          <button type="reset" class="btn btn-ghost" id="registerResetBtn">
+            Clear
+          </button>
+        </div>
+      </form>
+
+      <div class="form-footer-strip" aria-label="Form highlights">
+        <div class="form-chip chip-teal">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span>Live Field Validation</span>
+        </div>
+        <div class="form-chip chip-violet">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span>Unique Register No. Check</span>
+        </div>
+        <div class="form-chip chip-amber">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span>Auto-Saved to SQLite</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registered Students Directory Card -->
+    <section class="card list-card" id="studentsSection" aria-labelledby="listHeading">
+      <div class="list-top">
+        <div>
+          <h2 id="listHeading">Registered Students</h2>
+          <p class="card-desc" id="listCountText">Loading records&hellip;</p>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <label for="searchInput" class="sr-only">Search students</label>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search name, email, or reg. no&hellip;"
+            >
+          </div>
+          <div class="filter-wrap">
+            <label for="courseFilter" class="sr-only">Filter by course</label>
+            <select id="courseFilter">
+              <option value="">All Courses</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="stateMessage" class="empty-state hidden" role="status"></div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table class="student-table">
+          <thead>
+            <tr>
+              <th scope="col">Register No.</th>
+              <th scope="col">Student</th>
+              <th scope="col">Course</th>
+              <th scope="col" class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        Prototype backed by Python &amp; SQLite &middot; Uses fictional sample records only.
+      </footer>
+    </div>
+  </div>
+
+  <!-- Edit Student Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editModalTitle">Edit Registration</h2>
+        <button type="button" class="icon-close" data-close-edit aria-label="Close edit dialog">&times;</button>
+      </div>
+      <form id="editForm" novalidate>
+        <input type="hidden" id="editId">
+
+        <div class="field">
+          <label for="editName">Student Name <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="editName" name="name" maxlength="100" required>
+          <p class="field-error" id="editNameError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="editEmail">Email Address <span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="editEmail" name="email" maxlength="150" required>
+          <p class="field-error" id="editEmailError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="editNumber">Register Number <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="editNumber" name="register_number" class="mono-input" maxlength="30" required>
+          <p class="field-error" id="editNumberError" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="editCourse">Course <span class="req" aria-hidden="true">*</span></label>
+          <select id="editCourse" name="course" required>
+            <option value="">Select a course&hellip;</option>
+            <option value="B.Sc. Computer Science">B.Sc. Computer Science</option>
+            <option value="B.Sc. Data Science">B.Sc. Data Science</option>
+            <option value="B.Tech Information Technology">B.Tech Information Technology</option>
+            <option value="B.Des. Interaction Design">B.Des. Interaction Design</option>
+            <option value="B.A. Economics">B.A. Economics</option>
+            <option value="B.Com. Accounting &amp; Finance">B.Com. Accounting &amp; Finance</option>
+            <option value="BBA Business Management">BBA Business Management</option>
+            <option value="M.Sc. Software Engineering">M.Sc. Software Engineering</option>
+          </select>
+          <p class="field-error" id="editCourseError" role="alert"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-edit>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="editSubmitBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (used for both Delete and Edit confirmation) -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <button type="button" class="icon-close" data-close-confirm aria-label="Close confirmation dialog">&times;</button>
+      </div>
+      <p id="confirmMessage" class="confirm-body"></p>
+      <div class="confirm-detail" id="confirmDetail"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-confirm id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmAcceptBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
